@@ -1,11 +1,14 @@
 import java.util.concurrent.Semaphore;
 
 public abstract class Process implements Runnable {
-    private Thread thread;
-    private final Semaphore semaphore = new Semaphore(1, true);
-    private boolean quantumExpired;
+    public final Thread thread; // todo: change back to private
+    protected final Semaphore semaphore; // todo: change back to private
+    protected boolean quantumExpired; // todo: change back to private
 
     public Process() {
+        semaphore = new Semaphore(0, true);
+        thread = new Thread(this);
+        thread.start();
     }
 
     public void requestStop() {
@@ -30,6 +33,7 @@ public abstract class Process implements Runnable {
         semaphore.acquireUninterruptibly();
     }
 
+    @Override
     public void run() { // This is called by the Thread - NEVER CALL THIS!!!
         semaphore.acquireUninterruptibly();
         main();

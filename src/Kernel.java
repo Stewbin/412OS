@@ -1,48 +1,70 @@
+import java.util.Arrays;
+
 public class Kernel extends Process  {
-    private final Scheduler scheduler = new Scheduler();
+    private final Scheduler scheduler;
+
+    public PCB getCurrentlyRunning() {
+        return scheduler.currentlyRunning;
+    }
 
     public Kernel() {
+        super();
+        scheduler = new Scheduler();
     }
 
     @Override
     public void main() {
-            while (true) { // Warning on infinite loop is OK...
-                switch (OS.currentCall) { // get a job from OS, do it
-                    case CreateProcess ->  // Note how we get parameters from OS and set the return value
-                            OS.retVal = CreateProcess((UserlandProcess) OS.parameters.get(0), (OS.PriorityType) OS.parameters.get(1));
-                    case SwitchProcess -> SwitchProcess();
-                    /*
-                    // Priority Scheduler
-                    case Sleep -> Sleep((int) OS.parameters.get(0));
-                    case GetPID -> OS.retVal = GetPid();
-                    case Exit -> Exit();
-                    // Devices
-                    case Open ->
-                    case Close ->
-                    case Read ->
-                    case Seek ->
-                    case Write ->
-                    // Messages
-                    case GetPIDByName ->
-                    case SendMessage ->
-                    case WaitForMessage ->
-                    // Memory
-                    case GetMapping ->
-                    case AllocateMemory ->
-                    case FreeMemory ->
-                     */
-                }
-                // TODO: Now that we have done the work asked of us, start some process then go to sleep.
-                scheduler.currentlyRunning.start(); // start next process
-                stop(); // stop myself
+        while (true) { // Warning on infinite loop is OK...
+//            System.out.println(
+//                    Arrays.toString(
+//                            scheduler.processes.stream().map(pcb -> pcb.ulp.getClass().getName()).toArray()
+//                    )
+//            );
+            switch (OS.currentCall) { // get a job from OS, do it
+                case CreateProcess -> // Note how we get parameters from OS and set the return value
+                        OS.retVal = CreateProcess((UserlandProcess) OS.parameters.get(0), (OS.PriorityType) OS.parameters.get(1));
+                case SwitchProcess -> SwitchProcess();
+                /*
+                // Priority Scheduler
+                case Sleep -> Sleep((int) OS.parameters.get(0));
+                case GetPID -> OS.retVal = GetPid();
+                case Exit -> Exit();
+                // Devices
+                case Open ->
+                case Close ->
+                case Read ->
+                case Seek ->
+                case Write ->
+                // Messages
+                case GetPIDByName ->
+                case SendMessage ->
+                case WaitForMessage ->
+                // Memory
+                case GetMapping ->
+                case AllocateMemory ->
+                case FreeMemory ->
+                 */
             }
+            System.out.println("[Kernel] Next process: " + scheduler.currentlyRunning.ulp.getClass().getName());
+            scheduler.currentlyRunning.start(); // start next process
+            stop(); // stop myself
+        }
     }
 
-    private void SwitchProcess() {}
+    private void SwitchProcess() {
+//        System.out.println(
+//                "Processes: " +
+//                Arrays.toString(
+//                        scheduler.processes.stream().map(pcb -> pcb.ulp.getClass().getName()).toArray()
+//                )
+//        );
+        System.out.println("[Kernel] Switching process");
+        scheduler.SwitchProcess();
+    }
 
     // For assignment 1, you can ignore the priority. We will use that in assignment 2
     private int CreateProcess(UserlandProcess up, OS.PriorityType priority) {
-        return 0; // change this
+        return scheduler.CreateProcess(up, priority);
     }
 
     private void Sleep(int mills) {

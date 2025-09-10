@@ -11,9 +11,16 @@ public class OS {
     public static CallType currentCall;
 
     private static void startTheKernel() {
+        ki.start();
+        PCB currentlyRunning = ki.getCurrentlyRunning();
+        if (currentlyRunning != null) {
+            System.out.printf("[OS] Stopping <%s>\n", currentlyRunning.ulp);
+            currentlyRunning.stop();
+        }
     }
 
     public static void switchProcess() {
+        System.out.println("[OS] Switching Process");
         parameters.clear();
         currentCall = CallType.SwitchProcess;
         startTheKernel();
@@ -37,6 +44,8 @@ public class OS {
         parameters.add(priority);
         currentCall = CallType.CreateProcess;
         startTheKernel();
+        while (retVal == null) // wait for Kernel to finish at startup
+            ;
         return (int) retVal;
     }
 
