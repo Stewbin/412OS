@@ -1,6 +1,6 @@
 import java.util.Arrays;
 
-public class Kernel extends Process  {
+public class Kernel extends Process {
     private final Scheduler scheduler;
 
     public PCB getCurrentlyRunning() {
@@ -20,9 +20,13 @@ public class Kernel extends Process  {
 //                            scheduler.processes.stream().map(pcb -> pcb.ulp.getClass().getName()).toArray()
 //                    )
 //            );
+            System.out.println("Kernel: " + OS.currentCall);
             switch (OS.currentCall) { // get a job from OS, do it
                 case CreateProcess -> // Note how we get parameters from OS and set the return value
-                        OS.retVal = CreateProcess((UserlandProcess) OS.parameters.get(0), (OS.PriorityType) OS.parameters.get(1));
+                {
+                    OS.retVal = CreateProcess((UserlandProcess) OS.parameters.get(0), (OS.PriorityType) OS.parameters.get(1));
+//                    System.out.println("[Kernel] Finished creation");
+                }
                 case SwitchProcess -> SwitchProcess();
                 /*
                 // Priority Scheduler
@@ -45,8 +49,9 @@ public class Kernel extends Process  {
                 case FreeMemory ->
                  */
             }
-            System.out.println("[Kernel] Next process: " + scheduler.currentlyRunning.ulp.getClass().getName());
+//            System.out.printf("[Kernel] Starting: <%s>\n", scheduler.currentlyRunning.ulp);
             scheduler.currentlyRunning.start(); // start next process
+//            System.out.println("[Kernel] Sleeping...");
             stop(); // stop myself
         }
     }
@@ -58,12 +63,13 @@ public class Kernel extends Process  {
 //                        scheduler.processes.stream().map(pcb -> pcb.ulp.getClass().getName()).toArray()
 //                )
 //        );
-        System.out.println("[Kernel] Switching process");
+//        System.out.println("[Kernel] Switching process");
         scheduler.SwitchProcess();
     }
 
     // For assignment 1, you can ignore the priority. We will use that in assignment 2
     private int CreateProcess(UserlandProcess up, OS.PriorityType priority) {
+//        System.out.println("[Kernel] Creating: " + up);
         return scheduler.CreateProcess(up, priority);
     }
 

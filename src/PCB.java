@@ -23,19 +23,20 @@ public class PCB { // Process Control Block
 
     /* calls UserLandProcess’ stop. Loops with Thread.sleep() until ulp.isStopped() is true.  */
     public void stop() {
-        System.out.printf("[%s.PCB] Stopping... \n", ulp.getClass().getSimpleName());
+        System.out.printf("[%s (PCB)] Stops before nap: %d\n", ulp.getClass().getSimpleName(), ++Process.stops);
 
+        System.out.printf("[%s (PCB)] Permits (before): %d\n", ulp.getClass().getName(), ulp.semaphore.availablePermits());
         // consume permits and wait for process to cooperate
-        while (!ulp.isStopped()) {
-//           System.out.printf("(Permits left: %d)\n", ulp.semaphore.availablePermits());
-           ulp.stop();
-           try {
-               Thread.sleep(50);
-           } catch (InterruptedException e) {
-               throw new RuntimeException(e);
-           }
-        }
-        ulp.stop();
+        do {
+            ulp.stop(); // should be a gap in code execution here!
+            try {
+                Thread.sleep(50);
+            } catch (InterruptedException e) {
+            }
+        } while (!ulp.isStopped());
+        System.out.printf("[%s (PCB)] Permits (after): %d\n", ulp.getClass().getName(), ulp.semaphore.availablePermits());
+
+        System.out.printf("[%s (PCB)] Stops after nap: %d\n", ulp.getClass().getSimpleName(), Process.stops);
     }
 
     public boolean isDone() { /* calls userlandprocess’ isDone() */

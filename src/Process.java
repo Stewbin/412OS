@@ -45,4 +45,6 @@ public abstract class Process implements Runnable {
             OS.switchProcess();
         }
     }
+
+    protected static int stops;
 }

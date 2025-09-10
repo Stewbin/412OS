@@ -7,20 +7,35 @@ public class OS {
     public static List<Object> parameters = new ArrayList<>();
     public static Object retVal;
 
-    public enum CallType {SwitchProcess,SendMessage, Open, Close, Read, Seek, Write, GetMapping, CreateProcess, Sleep, GetPID, AllocateMemory, FreeMemory, GetPIDByName, WaitForMessage, Exit}
+    public enum CallType {SwitchProcess, SendMessage, Open, Close, Read, Seek, Write, GetMapping, CreateProcess, Sleep, GetPID, AllocateMemory, FreeMemory, GetPIDByName, WaitForMessage, Exit}
+
     public static CallType currentCall;
 
+//    static int calls;
+
     private static void startTheKernel() {
+
+        // start kernel
+//        System.out.printf("[OS] Starting Kernel... (%d)\n", ++calls);
+//        System.out.println("[OS] Starting Kernel");
         ki.start();
+
+        // stop whatever is currently running
         PCB currentlyRunning = ki.getCurrentlyRunning();
         if (currentlyRunning != null) {
-            System.out.printf("[OS] Stopping <%s>\n", currentlyRunning.ulp);
+//            System.out.printf("[OS] Stopping %s\n", currentlyRunning.ulp);
+
             currentlyRunning.stop();
+
+//            System.out.printf("[OS] Resuming %s\n", currentlyRunning.ulp);
+        } else {
+            System.out.println("[OS] Stopping {NOTHING}");
         }
+//        calls--;
     }
 
     public static void switchProcess() {
-        System.out.println("[OS] Switching Process");
+//        System.out.println("[OS] Switching Process");
         parameters.clear();
         currentCall = CallType.SwitchProcess;
         startTheKernel();
@@ -33,8 +48,9 @@ public class OS {
     }
 
     public enum PriorityType {realtime, interactive, background}
+
     public static int CreateProcess(UserlandProcess up) {
-        return CreateProcess(up,PriorityType.interactive);
+        return CreateProcess(up, PriorityType.interactive);
     }
 
     // For assignment 1, you can ignore the priority. We will use that in assignment 2
@@ -104,7 +120,7 @@ public class OS {
     public static void GetMapping(int virtualPage) {
     }
 
-    public static int AllocateMemory(int size ) {
+    public static int AllocateMemory(int size) {
         return 0; // Change this
     }
 

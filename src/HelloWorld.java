@@ -2,8 +2,7 @@ public class HelloWorld extends UserlandProcess {
     @Override
     public void main() {
         while (true) {
-//            System.out.println("Hello World");
-            System.out.println("[HelloWorld] Permits: " + semaphore.availablePermits());
+            System.out.println("Hello World");
             cooperate();
             try {
                 Thread.sleep(50);
@@ -11,24 +10,21 @@ public class HelloWorld extends UserlandProcess {
             }
         }
     }
-//    static int instances = 0;
-//    public HelloWorld() {
-//        super();
-//        System.out.println("HW Instances: " + ++instances);
-//    }
+
 //    @Override
-//    public void stop() {
-//        System.out.printf("[HW] Closing semaphore: %d\n", semaphore.availablePermits());
-//        super.stop();
+//    public void run() {
+//        System.out.println("[HelloWorld] Finished construction");
+//        System.out.println("[HelloWorld] Stopping...");
+//        super.run();
 //    }
-@Override
-public void cooperate() {
-    if (quantumExpired) {
-        quantumExpired = false;
-        System.out.println("[HelloWorld] About to switch...");
-        System.out.println("[HelloWorld] Permits: " + semaphore.availablePermits());
-        OS.switchProcess(); // This will call stop() -> acquireUninterruptibly()
-        System.out.println("[HelloWorld] Resumed! Permits: " + semaphore.availablePermits());
+
+    @Override
+    public void cooperate() {
+        if (quantumExpired) {
+//            System.out.println("[HelloWorld] Switching out");
+            quantumExpired = false;
+            OS.switchProcess();
+//            System.out.println("[HelloWorld] Resumed");
+        }
     }
-}
 }
