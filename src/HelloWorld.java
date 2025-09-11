@@ -10,21 +10,4 @@ public class HelloWorld extends UserlandProcess {
             }
         }
     }
-
-//    @Override
-//    public void run() {
-//        System.out.println("[HelloWorld] Finished construction");
-//        System.out.println("[HelloWorld] Stopping...");
-//        super.run();
-//    }
-
-    @Override
-    public void cooperate() {
-        if (quantumExpired) {
-//            System.out.println("[HelloWorld] Switching out");
-            quantumExpired = false;
-            OS.switchProcess();
-//            System.out.println("[HelloWorld] Resumed");
-        }
-    }
 }

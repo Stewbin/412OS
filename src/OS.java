@@ -11,31 +11,19 @@ public class OS {
 
     public static CallType currentCall;
 
-//    static int calls;
 
     private static void startTheKernel() {
-
         // start kernel
-//        System.out.printf("[OS] Starting Kernel... (%d)\n", ++calls);
-//        System.out.println("[OS] Starting Kernel");
         ki.start();
 
         // stop whatever is currently running
         PCB currentlyRunning = ki.getCurrentlyRunning();
         if (currentlyRunning != null) {
-//            System.out.printf("[OS] Stopping %s\n", currentlyRunning.ulp);
-
             currentlyRunning.stop();
-
-//            System.out.printf("[OS] Resuming %s\n", currentlyRunning.ulp);
-        } else {
-            System.out.println("[OS] Stopping {NOTHING}");
         }
-//        calls--;
     }
 
     public static void switchProcess() {
-//        System.out.println("[OS] Switching Process");
         parameters.clear();
         currentCall = CallType.SwitchProcess;
         startTheKernel();

@@ -2,7 +2,7 @@ public class PCB { // Process Control Block
     private static int nextPid = 1;
     public int pid;
     private OS.PriorityType priority;
-    public final UserlandProcess ulp; // todo: change back to private
+    private final UserlandProcess ulp;
 
     PCB(UserlandProcess up, OS.PriorityType priority) {
         pid = nextPid++;
@@ -23,20 +23,9 @@ public class PCB { // Process Control Block
 
     /* calls UserLandProcess’ stop. Loops with Thread.sleep() until ulp.isStopped() is true.  */
     public void stop() {
-        System.out.printf("[%s (PCB)] Stops before nap: %d\n", ulp.getClass().getSimpleName(), ++Process.stops);
-
-        System.out.printf("[%s (PCB)] Permits (before): %d\n", ulp.getClass().getName(), ulp.semaphore.availablePermits());
-        // consume permits and wait for process to cooperate
         do {
-            ulp.stop(); // should be a gap in code execution here!
-            try {
-                Thread.sleep(50);
-            } catch (InterruptedException e) {
-            }
+            ulp.stop();
         } while (!ulp.isStopped());
-        System.out.printf("[%s (PCB)] Permits (after): %d\n", ulp.getClass().getName(), ulp.semaphore.availablePermits());
-
-        System.out.printf("[%s (PCB)] Stops after nap: %d\n", ulp.getClass().getSimpleName(), Process.stops);
     }
 
     public boolean isDone() { /* calls userlandprocess’ isDone() */

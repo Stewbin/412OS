@@ -10,7 +10,6 @@ public class Scheduler {
             @Override
             public void run() {
                 if (currentlyRunning != null) {
-                    System.out.println("[Scheduler] Quantum Expired");
                     currentlyRunning.requestStop();
                 }
             }
@@ -18,7 +17,6 @@ public class Scheduler {
     }
 
     public int CreateProcess(UserlandProcess up, OS.PriorityType p) {
-//        System.out.printf("[Scheduler] Creating: <%s>\n", up.getClass().getName());
         var newPCB = new PCB(up, p);
         processes.add(newPCB);
         // if nothing running, start something

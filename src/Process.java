@@ -1,9 +1,9 @@
 import java.util.concurrent.Semaphore;
 
 public abstract class Process implements Runnable {
-    public final Thread thread; // todo: change back to private
-    protected final Semaphore semaphore; // todo: change back to private
-    protected boolean quantumExpired; // todo: change back to private
+    private final Thread thread;
+    private final Semaphore semaphore;
+    private boolean quantumExpired;
 
     public Process() {
         semaphore = new Semaphore(0, true);
