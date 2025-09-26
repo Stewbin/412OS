@@ -1,7 +1,5 @@
 package os_simulator;
 
-import os_simulator.userprograms.RealtimeProcess;
-
 public class Kernel extends Process {
     private final Scheduler scheduler;
 

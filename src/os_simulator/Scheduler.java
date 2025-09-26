@@ -65,6 +65,8 @@ public class Scheduler {
     }
 
     public void SwitchProcess() {
+//        if (clock.millis() % 10 == 0)
+//            printQueues();
         // check for any processes that should be woken up
         wakeUpPCBs();
 
@@ -86,7 +88,6 @@ public class Scheduler {
     private void handleDemotion(PCB pcb) {
         // demote process to lower priority if it times out more than 5 times in a row
         if (pcb.incrementTimeouts()) {
-            System.out.printf("[Scheduler] %s got Demoted!\n", pcb.getName());
             int currentPriority = pcb.getPriority().ordinal();
             if (currentPriority < OS.PriorityType.background.ordinal()) {
                 OS.PriorityType lowerPriority = OS.PriorityType.values()[currentPriority + 1];
@@ -102,7 +103,6 @@ public class Scheduler {
                 break;
             }
             var pcb = Objects.requireNonNull(sleeping.poll());
-//            System.out.println("[Scheduler] Waking up: " + pcb.getName());
             addToCorrectQueue(pcb);
         }
     }
@@ -171,10 +171,9 @@ public class Scheduler {
     private void handlePromotion(PCB pcb) {
         // promote `currentlyRunning` to higher priority if slept more than 5 times in a row
         if (pcb.incrementEarlySwitches()) {
-            System.out.printf("[Scheduler] %s got Promoted!\n", pcb.getName());
-            int currentPriority = pcb.getPriority().ordinal();
-            if (currentPriority > PriorityType.realtime.ordinal()) {
-                var higherPriority = PriorityType.values()[currentPriority - 1];
+            int currentPriorityOrdinal = pcb.getPriority().ordinal();
+            if (currentPriorityOrdinal > PriorityType.realtime.ordinal()) {
+                var higherPriority = PriorityType.values()[currentPriorityOrdinal - 1];
                 pcb.setPriority(higherPriority);
             }
         }

@@ -12,7 +12,11 @@ public class PCB { // Process Control Block
     public boolean incrementTimeouts() {
         timeouts++;
         earlySwitches = 0;
-        return timeouts >= 5;
+        if (timeouts >= 5) {
+            timeouts = 0;
+            return true;
+        }
+        return false;
     }
 
     private int earlySwitches = 0;
@@ -20,7 +24,11 @@ public class PCB { // Process Control Block
     public boolean incrementEarlySwitches() {
         earlySwitches++;
         timeouts = 0;
-        return earlySwitches >= 5;
+        if (earlySwitches >= 5) {
+            earlySwitches = 0;
+            return true;
+        }
+        return false;
     }
 
     public PCB(UserlandProcess up, OS.PriorityType priority) {
