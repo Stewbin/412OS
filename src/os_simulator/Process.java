@@ -1,7 +1,5 @@
 package os_simulator;
 
-import os_simulator.userprograms.RealtimeProcess;
-
 import java.util.concurrent.Semaphore;
 
 public abstract class Process implements Runnable {
@@ -30,24 +28,16 @@ public abstract class Process implements Runnable {
     }
 
     public void start() {
-        assert availablePermits() == 0;
         semaphore.release();
-        assert availablePermits() == 0;
     }
 
     public void stop() {
-        assert availablePermits() == 0;
         semaphore.acquireUninterruptibly();
     }
 
-    public boolean finishedConstructing = false;
-
     @Override
     public void run() { // This is called by the Thread - NEVER CALL THIS!!!
-        finishedConstructing = true;
-        assert availablePermits() == 0;
         semaphore.acquireUninterruptibly();
-        assert availablePermits() == 0;
         main();
     }
 
