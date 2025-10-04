@@ -1,7 +1,10 @@
 package os_simulator;
 
-public class Kernel extends Process {
+import os_simulator.devices.VirtualFileSystem;
+
+public class Kernel extends Process implements Device {
     private final Scheduler scheduler;
+    private static final VirtualFileSystem vfs = new VirtualFileSystem();
 
     public PCB getCurrentlyRunning() {
         return scheduler.currentlyRunning;
@@ -15,6 +18,7 @@ public class Kernel extends Process {
     @Override
     public void main() {
         while (true) { // Warning on infinite loop is OK...
+//            System.out.println("[Kernel] Current Call: " + OS.currentCall);
             switch (OS.currentCall) { // get a job from OS, do it
                 case CreateProcess -> // Note how we get parameters from OS and set the return value
                         OS.retVal = CreateProcess((UserlandProcess) OS.parameters.get(0), (OS.PriorityType) OS.parameters.get(1));
@@ -22,14 +26,14 @@ public class Kernel extends Process {
                 // Priority Scheduler
                 case Exit -> Exit();
                 case GetPID -> OS.retVal = GetPid();
-                case Sleep -> Sleep((int) OS.parameters.get(0));
-                /*
+                case Sleep -> Sleep((int) OS.parameters.getFirst());
                 // Devices
-                case Open ->
-                case Close ->
-                case Read ->
-                case Seek ->
-                case Write ->
+                case Open -> OS.retVal = Open((String) OS.parameters.getFirst());
+                case Close -> Close((int) OS.parameters.getFirst());
+                case Read -> OS.retVal = Read((int) OS.parameters.get(0), (int) OS.parameters.get(1));
+                case Seek -> Seek((int) OS.parameters.get(0), (int) OS.parameters.get(1));
+                case Write -> OS.retVal = Write((int) OS.parameters.get(0), (byte[]) OS.parameters.get(1));
+                /*
                 // Messages
                 case GetPIDByName ->
                 case SendMessage ->
@@ -40,6 +44,7 @@ public class Kernel extends Process {
                 case FreeMemory ->
                  */
             }
+//            System.out.println("[Kernel] Starting: " + getCurrentlyRunning().getName());
             getCurrentlyRunning().start(); // start next process
             stop(); // stop myself
         }
@@ -66,22 +71,32 @@ public class Kernel extends Process {
         return getCurrentlyRunning().pid;
     }
 
-    private int Open(String s) {
-        return 0; // change this
+    public int Open(String s) {
+        var devices = getCurrentlyRunning().deviceIds;
+        for (int i = 0; i < devices.length; i++) {
+            if (devices[i] == -1) {
+                devices[i] = vfs.Open(s);
+                return i;
+            }
+        }
+        return -1; // no space for new device
     }
 
-    private void Close(int id) {
+    public void Close(int id) {
+        getCurrentlyRunning().deviceIds[id] = -1;
+        vfs.Close(id);
     }
 
-    private byte[] Read(int id, int size) {
-        return null; // change this
+    public byte[] Read(int id, int size) {
+        return vfs.Read(id, size);
     }
 
-    private void Seek(int id, int to) {
+    public void Seek(int id, int to) {
+        vfs.Seek(id, to);
     }
 
-    private int Write(int id, byte[] data) {
-        return 0; // change this
+    public int Write(int id, byte[] data) {
+        return vfs.Write(id, data);
     }
 
     private void SendMessage(/*KernelMessage km*/) {

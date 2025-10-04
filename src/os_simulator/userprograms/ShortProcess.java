@@ -20,6 +20,7 @@ public class ShortProcess extends UserlandProcess {
             try {
                 Thread.sleep(50);
             } catch (InterruptedException e) {
+                throw new RuntimeException(e);
             }
         }
     }

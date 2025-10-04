@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class OS {
-    private static Kernel ki; // The one and only one instance of the kernel.
+    private static final Kernel ki = new Kernel(); // The one and only one instance of the kernel.
 
     public static List<Object> parameters = new ArrayList<>();
     public static volatile Object retVal;
@@ -32,10 +32,10 @@ public class OS {
     }
 
     public static void Startup(UserlandProcess init) {
-        ki = new Kernel();
         try {
             Thread.sleep(500);
         } catch (InterruptedException e) {
+            throw new RuntimeException(e);
         }
         CreateProcess(new IdleProcess(), PriorityType.background);
         CreateProcess(init, PriorityType.interactive);
@@ -76,21 +76,44 @@ public class OS {
 
     // Devices
     public static int Open(String s) {
-        return 0;
+        parameters.clear();
+        parameters.add(s);
+        currentCall = CallType.Open;
+        startTheKernel();
+        return (int) retVal;
     }
 
     public static void Close(int id) {
+        parameters.clear();
+        parameters.add(id);
+        currentCall = CallType.Close;
+        startTheKernel();
     }
 
     public static byte[] Read(int id, int size) {
-        return null;
+        parameters.clear();
+        parameters.add(id);
+        parameters.add(size);
+        currentCall = CallType.Read;
+        startTheKernel();
+        return (byte[]) retVal;
     }
 
     public static void Seek(int id, int to) {
+        parameters.clear();
+        parameters.add(id);
+        parameters.add(to);
+        currentCall = CallType.Seek;
+        startTheKernel();
     }
 
     public static int Write(int id, byte[] data) {
-        return 0;
+        parameters.clear();
+        parameters.add(id);
+        parameters.add(data);
+        currentCall = CallType.Write;
+        startTheKernel();
+        return (int) retVal;
     }
 
     // Messages

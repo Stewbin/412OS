@@ -8,6 +8,7 @@ public class IdleProcess extends UserlandProcess {
                 cooperate();
                 Thread.sleep(100);
             } catch (Exception e) {
+                throw new RuntimeException(e);
             }
         }
     }

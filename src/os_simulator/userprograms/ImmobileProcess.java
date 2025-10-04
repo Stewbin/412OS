@@ -20,6 +20,7 @@ public class ImmobileProcess extends UserlandProcess {
             try {
                 Thread.sleep(100);
             } catch (InterruptedException e) {
+                throw new RuntimeException(e);
             }
 
             // sleep sometimes to avoid getting demoted

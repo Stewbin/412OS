@@ -1,30 +1,36 @@
 package os_simulator;
 
+import java.util.Arrays;
+
 public class PCB { // Process Control Block
     private static int nextPid = 1;
     public int pid;
-    private OS.PriorityType priority;
     private final UserlandProcess ulp;
-    public long wakeTime;
 
+    private OS.PriorityType priority;
+    public long wakeTime;
     private int timeouts = 0;
+    private int earlySwitches = 0;
+
+    public final int MAX_DEVICES = 10;
+    public int[] deviceIds = new int[MAX_DEVICES];
 
     public boolean incrementTimeouts() {
         timeouts++;
         earlySwitches = 0;
         if (timeouts >= 5) {
+            // reset after demotion
             timeouts = 0;
             return true;
         }
         return false;
     }
 
-    private int earlySwitches = 0;
-
     public boolean incrementEarlySwitches() {
         earlySwitches++;
         timeouts = 0;
         if (earlySwitches >= 5) {
+            // reset after promotion
             earlySwitches = 0;
             return true;
         }
@@ -35,10 +41,11 @@ public class PCB { // Process Control Block
         pid = nextPid++;
         this.ulp = up;
         this.priority = priority;
+        Arrays.fill(deviceIds, -1);
     }
 
     public String getName() {
-        return ulp.getClass().getSimpleName(); // todo: change back to null return
+        return ulp.getClass().getSimpleName() + '-' + pid;
     }
 
     OS.PriorityType getPriority() {
