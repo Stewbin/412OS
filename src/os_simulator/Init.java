@@ -6,7 +6,8 @@ public class Init extends UserlandProcess {
     @Override
     public void main() {
 //        testPriorityScheduler();
-        testRandomDevice();
+//        testRandomDevice();
+        OS.CreateProcess(new GoodbyeWriter(), OS.PriorityType.interactive);
         OS.Exit();
     }
 
@@ -23,6 +24,9 @@ public class Init extends UserlandProcess {
         OS.CreateProcess(new RNG(), OS.PriorityType.realtime);
         OS.CreateProcess(new RNG(), OS.PriorityType.realtime);
         OS.CreateProcess(new RNG(), OS.PriorityType.realtime);
+    }
+
+    private void testFileSystem() {
         OS.CreateProcess(new HelloWriter(), OS.PriorityType.realtime);
         OS.CreateProcess(new HelloWriter(), OS.PriorityType.realtime);
         OS.CreateProcess(new HelloWriter(), OS.PriorityType.realtime);

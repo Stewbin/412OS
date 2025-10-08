@@ -18,7 +18,6 @@ public class Kernel extends Process implements Device {
     @Override
     public void main() {
         while (true) { // Warning on infinite loop is OK...
-//            System.out.println("[Kernel] Current Call: " + OS.currentCall);
             switch (OS.currentCall) { // get a job from OS, do it
                 case CreateProcess -> // Note how we get parameters from OS and set the return value
                         OS.retVal = CreateProcess((UserlandProcess) OS.parameters.get(0), (OS.PriorityType) OS.parameters.get(1));
@@ -44,7 +43,6 @@ public class Kernel extends Process implements Device {
                 case FreeMemory ->
                  */
             }
-//            System.out.println("[Kernel] Starting: " + getCurrentlyRunning().getName());
             getCurrentlyRunning().start(); // start next process
             stop(); // stop myself
         }

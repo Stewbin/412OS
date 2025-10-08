@@ -34,6 +34,8 @@ public class FakeFileSystem implements Device {
             files[id].close();
         } catch (IOException e) {
             throw new RuntimeException(e);
+        } catch (ArrayIndexOutOfBoundsException e) {
+            throw new RuntimeException("Cannot close unopened file");
         }
     }
 
@@ -43,9 +45,10 @@ public class FakeFileSystem implements Device {
         try {
             if (files[id].read(b) == -1)
                 System.out.println("EOF reached.");
-            ;
         } catch (IOException e) {
             throw new RuntimeException(e);
+        } catch (ArrayIndexOutOfBoundsException e) {
+            throw new RuntimeException("Cannot read unopened file");
         }
         return b;
     }
@@ -56,6 +59,8 @@ public class FakeFileSystem implements Device {
             files[id].seek(to);
         } catch (IOException e) {
             throw new RuntimeException(e);
+        } catch (ArrayIndexOutOfBoundsException e) {
+            throw new RuntimeException("Cannot seek unopened file");
         }
     }
 
@@ -65,6 +70,8 @@ public class FakeFileSystem implements Device {
             files[id].write(data);
         } catch (IOException e) {
             return -1;
+        } catch (ArrayIndexOutOfBoundsException e) {
+            throw new RuntimeException("Cannot write to unopened file");
         }
         return 0;
     }

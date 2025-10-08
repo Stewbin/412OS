@@ -23,20 +23,34 @@ public class RandomDevice implements Device {
 
     @Override
     public void Close(int id) {
-        rngs[id] = null;
+        try {
+            rngs[id] = null;
+        }
+        catch (ArrayIndexOutOfBoundsException e) {
+            throw new RuntimeException("Cannot close unopened file");
+        }
     }
 
     @Override
     public byte[] Read(int id, int size) {
         byte[] retVal = new byte[size];
-        rngs[id].nextBytes(retVal);
+        try {
+            rngs[id].nextBytes(retVal);
+        }
+        catch (ArrayIndexOutOfBoundsException e) {
+            throw new RuntimeException("Cannot read unopened file");
+        }
         return retVal;
     }
 
     @Override
     public void Seek(int id, int to) {
-        rngs[id].nextBytes(new byte[to]);
-        // do nothing with returned bytes
+        try {
+            rngs[id].nextBytes(new byte[to]);
+            // do nothing with returned bytes
+        }catch (ArrayIndexOutOfBoundsException e) {
+            throw new RuntimeException("Cannot seek unopened file");
+        }
     }
 
     @Override
