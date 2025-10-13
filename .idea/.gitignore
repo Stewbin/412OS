@@ -9,6 +9,7 @@
 
 ### IntelliJ IDEA ###
 out/
+production/
 !**/src/main/**/out/
 !**/src/test/**/out/
 
