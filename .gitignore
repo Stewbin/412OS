@@ -1,0 +1,9 @@
+# Build Output
+out/
+
+# IntelliJ
+.idea/
+*.iml
+
+# Compiled Files
+*.class
