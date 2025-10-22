@@ -18,6 +18,15 @@ public class Kernel extends Process implements Device {
     @Override
     public void main() {
         while (true) { // Warning on infinite loop is OK...
+
+
+//            if (getCurrentlyRunning() != null) {
+//                var n = getCurrentlyRunning().getName();
+//                if ("Ping".equals(n) || "Pong".equals(n)) {
+//                    System.out.println("[Kernel] Caller: " + n + ", Call: " + OS.currentCall);
+//                }
+//            }
+
             switch (OS.currentCall) { // get a job from OS, do it
                 case CreateProcess -> // Note how we get parameters from OS and set the return value
                         OS.retVal = CreateProcess((UserlandProcess) OS.parameters.get(0), (OS.PriorityType) OS.parameters.get(1));
@@ -32,19 +41,26 @@ public class Kernel extends Process implements Device {
                 case Read -> OS.retVal = Read((int) OS.parameters.get(0), (int) OS.parameters.get(1));
                 case Seek -> Seek((int) OS.parameters.get(0), (int) OS.parameters.get(1));
                 case Write -> OS.retVal = Write((int) OS.parameters.get(0), (byte[]) OS.parameters.get(1));
-                /*
                 // Messages
-                case GetPIDByName ->
-                case SendMessage ->
-                case WaitForMessage ->
+                case GetPIDByName -> OS.retVal = GetPidByName((String) OS.parameters.getFirst());
+                case SendMessage -> SendMessage((KernelMessage) OS.parameters.getFirst());
+                case WaitForMessage -> OS.retVal = WaitForMessage();
+                /*
                 // Memory
                 case GetMapping ->
                 case AllocateMemory ->
                 case FreeMemory ->
                  */
             }
+
+            // handle if new process was waiting for a msg.
+            if (getCurrentlyRunning().isWaitingForMessage) {
+                OS.retVal = getCurrentlyRunning().messageQueue.poll();
+                getCurrentlyRunning().isWaitingForMessage = false;
+            }
+
             getCurrentlyRunning().start(); // start next process
-            stop(); // stop myself
+            stop(); // stop itself
         }
     }
 
@@ -97,15 +113,25 @@ public class Kernel extends Process implements Device {
         return vfs.Write(id, data);
     }
 
-    private void SendMessage(/*KernelMessage km*/) {
+    private void SendMessage(KernelMessage km) {
+        var curPid = getCurrentlyRunning().pid;
+        var copy = new KernelMessage(km, curPid);
+        var receiver = scheduler.GetPcbByPid(km.receiver);
+        if (receiver == null) return;
+        receiver.messageQueue.add(copy);
+        scheduler.CheckMessagesOf(km.receiver);
     }
 
     private KernelMessage WaitForMessage() {
-        return null;
+        if (getCurrentlyRunning().messageQueue.isEmpty()) {
+            scheduler.MoveCurrentToWaiting();
+            return null;
+        }
+        return getCurrentlyRunning().messageQueue.poll();
     }
 
     private int GetPidByName(String name) {
-        return 0; // change this
+        return scheduler.GetPidByName(name);
     }
 
     private void GetMapping(int virtualPage) {

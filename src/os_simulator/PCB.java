@@ -1,6 +1,7 @@
 package os_simulator;
 
 import java.util.Arrays;
+import java.util.LinkedList;
 
 public class PCB { // Process Control Block
     private static int nextPid = 1;
@@ -14,6 +15,10 @@ public class PCB { // Process Control Block
 
     public final int MAX_DEVICES = 10;
     public int[] deviceIds = new int[MAX_DEVICES];
+    private final String name;
+
+    public final LinkedList<KernelMessage> messageQueue = new LinkedList<>();
+    public boolean isWaitingForMessage;
 
     public boolean incrementTimeouts() {
         timeouts++;
@@ -40,12 +45,13 @@ public class PCB { // Process Control Block
     public PCB(UserlandProcess up, OS.PriorityType priority) {
         pid = nextPid++;
         this.ulp = up;
+        name = ulp.getClass().getSimpleName();
         this.priority = priority;
         Arrays.fill(deviceIds, -1);
     }
 
     public String getName() {
-        return ulp.getClass().getSimpleName() + '-' + pid;
+        return name;
     }
 
     OS.PriorityType getPriority() {

@@ -15,7 +15,7 @@ public class ImmobileProcess extends UserlandProcess {
         final long SEED = 412;
         var rng = new Random(SEED);
         while (true) {
-            System.out.printf("[%s]\n", name);
+            System.out.printf("[%s]\n", "IMBP");
             cooperate();
             try {
                 Thread.sleep(100);
@@ -31,7 +31,6 @@ public class ImmobileProcess extends UserlandProcess {
     }
 
     String name;
-
     public ImmobileProcess(String name) {
         super();
         this.name = name;

@@ -44,7 +44,7 @@ public abstract class Process implements Runnable {
     public void cooperate() {
         if (quantumExpired) {
             quantumExpired = false;
-            OS.switchProcess();
+            OS.SwitchProcess();
         }
     }
 

@@ -7,7 +7,9 @@ public class Init extends UserlandProcess {
     public void main() {
 //        testPriorityScheduler();
 //        testRandomDevice();
-        OS.CreateProcess(new GoodbyeWriter(), OS.PriorityType.interactive);
+//        testFileSystem();
+//        testNameToPID();
+        testPingPong();
         OS.Exit();
     }
 
@@ -30,5 +32,25 @@ public class Init extends UserlandProcess {
         OS.CreateProcess(new HelloWriter(), OS.PriorityType.realtime);
         OS.CreateProcess(new HelloWriter(), OS.PriorityType.realtime);
         OS.CreateProcess(new HelloWriter(), OS.PriorityType.realtime);
+        OS.CreateProcess(new GoodbyeWriter(), OS.PriorityType.interactive);
+    }
+
+    private void testNameToPID() {
+        int currentPID = OS.GetPID();
+        var thisName = this.getClass().getSimpleName();
+        int thisPID = OS.GetPidByName(thisName);
+        System.out.println("[" + thisName +"] thisPID = " + thisPID + ", currentPID = " + currentPID);
+        assert thisPID == currentPID;
+
+        var up = new ImmobileProcess("test");
+        int pid = OS.CreateProcess(up, OS.PriorityType.realtime);
+        var upName = up.getClass().getSimpleName();
+        var retName = OS.GetPidByName(upName);
+        assert pid == retName;
+    }
+
+    private void testPingPong() {
+        OS.CreateProcess(new Ping(), OS.PriorityType.realtime);
+        OS.CreateProcess(new Pong(), OS.PriorityType.realtime);
     }
 }
