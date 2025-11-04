@@ -17,8 +17,20 @@ public class PCB { // Process Control Block
     public int[] deviceIds = new int[MAX_DEVICES];
     private final String name;
 
-    public final LinkedList<KernelMessage> messageQueue = new LinkedList<>();
+    public LinkedList<KernelMessage> messageQueue = new LinkedList<>();
     public boolean isWaitingForMessage;
+
+    public int[] MemoryMap = new int[100];
+
+    public PCB(UserlandProcess up, OS.PriorityType priority) {
+        pid = nextPid++;
+        this.ulp = up;
+        name = ulp.getClass().getSimpleName();
+        ulp.setThreadName(name);
+        this.priority = priority;
+        Arrays.fill(deviceIds, -1);
+        Arrays.fill(MemoryMap, -1);
+    }
 
     public boolean incrementTimeouts() {
         timeouts++;
@@ -42,14 +54,6 @@ public class PCB { // Process Control Block
         return false;
     }
 
-    public PCB(UserlandProcess up, OS.PriorityType priority) {
-        pid = nextPid++;
-        this.ulp = up;
-        name = ulp.getClass().getSimpleName();
-        this.priority = priority;
-        Arrays.fill(deviceIds, -1);
-    }
-
     public String getName() {
         return name;
     }
@@ -64,13 +68,14 @@ public class PCB { // Process Control Block
 
     /* calls UserLandProcess’ stop. Loops with Thread.sleep() until ulp.isStopped() is true.  */
     public void stop() {
-        do {
-            ulp.stop();
-            try {
-                Thread.sleep(5);
-            } catch (Exception ignored) {
-            }
-        } while (!ulp.isStopped());
+//        do {
+//            ulp.stop();
+//            try {
+//                Thread.sleep(5);
+//            } catch (Exception ignored) {
+//            }
+//        } while (!ulp.isStopped());
+        ulp.stop();
     }
 
     public boolean isDone() { /* calls userlandprocess’ isDone() */

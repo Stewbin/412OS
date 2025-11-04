@@ -9,7 +9,8 @@ public class Init extends UserlandProcess {
 //        testRandomDevice();
 //        testFileSystem();
 //        testNameToPID();
-        testPingPong();
+//        testPingPong();
+        testMMU();
         OS.Exit();
     }
 
@@ -52,5 +53,13 @@ public class Init extends UserlandProcess {
     private void testPingPong() {
         OS.CreateProcess(new Ping(), OS.PriorityType.realtime);
         OS.CreateProcess(new Pong(), OS.PriorityType.realtime);
+    }
+
+    private void testMMU() {
+//        OS.CreateProcess(new MemReadWriter(), OS.PriorityType.realtime);
+//        OS.CreateProcess(new MemReadWriter(), OS.PriorityType.realtime);
+//        OS.CreateProcess(new MemReadWriter(), OS.PriorityType.realtime);
+        OS.CreateProcess(new MemExtender(), OS.PriorityType.realtime);
+//        OS.CreateProcess(new SegFaulter(), OS.PriorityType.realtime);
     }
 }

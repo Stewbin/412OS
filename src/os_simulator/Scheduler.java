@@ -6,7 +6,7 @@ import java.util.*;
 import static os_simulator.OS.PriorityType;
 
 public class Scheduler {
-    public static final long QUANTUM = 250;
+    public static final long QUANTUM = 50;
     public PCB currentlyRunning;
     private final Timer timer;
 
@@ -46,6 +46,8 @@ public class Scheduler {
     }
 
     public void SwitchProcess() {
+        Hardware.ClearTLB();
+
         // check for any processes that should be woken up
         wakeUpPCBs();
 
@@ -168,7 +170,6 @@ public class Scheduler {
     }
 
     public PCB GetPcbByPid(final int pid) {
-        // todo handle non-existent pid
         return allPCBs.get(pid);
     }
 

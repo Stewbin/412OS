@@ -144,13 +144,33 @@ public class OS {
 
     // Memory
     public static void GetMapping(int virtualPage) {
+        parameters.clear();
+        parameters.add(virtualPage);
+        currentCall = CallType.GetMapping;
+        startTheKernel();
     }
 
+    /**
+     * @param size Number of contiguous bytes of memory
+     * @return Start virtual address of allocated memory
+     */
     public static int AllocateMemory(int size) {
-        return 0; // Change this
+        if (size % 1024 != 0) {
+            throw new IllegalArgumentException("Size must be a multiple of 1024");
+        }
+        parameters.clear();
+        parameters.add(size);
+        currentCall = CallType.AllocateMemory;
+        startTheKernel();
+        return (int) OS.retVal;
     }
 
+    /**
+     * @param pointer Start virtual address of memory to free
+     * @param size Length of (contiguous) memory to free
+     * @return True on success
+     */
     public static boolean FreeMemory(int pointer, int size) {
-        return false; // Change this
+        return false; // todo
     }
 }

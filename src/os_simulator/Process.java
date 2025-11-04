@@ -20,7 +20,8 @@ public abstract class Process implements Runnable {
     public abstract void main();
 
     public boolean isStopped() {
-        return semaphore.availablePermits() == 0;
+//        return semaphore.availablePermits() == 0;
+        return thread.getState() == Thread.State.WAITING;
     }
 
     public boolean isDone() {
@@ -32,6 +33,9 @@ public abstract class Process implements Runnable {
     }
 
     public void stop() {
+        if (isStopped()) {
+            return; // make idempotent
+        }
         semaphore.acquireUninterruptibly();
     }
 
@@ -50,5 +54,9 @@ public abstract class Process implements Runnable {
 
     public int availablePermits() {
         return semaphore.availablePermits();
+    }
+
+    public void setThreadName(String name) {
+        thread.setName(name);
     }
 }
