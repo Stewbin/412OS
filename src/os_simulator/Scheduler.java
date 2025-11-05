@@ -6,7 +6,7 @@ import java.util.*;
 import static os_simulator.OS.PriorityType;
 
 public class Scheduler {
-    public static final long QUANTUM = 50;
+    public static final long QUANTUM = 250;
     public PCB currentlyRunning;
     private final Timer timer;
 
@@ -21,7 +21,9 @@ public class Scheduler {
     private final HashMap<Integer, PCB> allPCBs = new HashMap<>();
     private final HashMap<Integer, PCB> waiting = new HashMap<>();
 
-    public Scheduler() {
+    private final Kernel ki; // kernel instance
+
+    public Scheduler(Kernel ki) {
         timer = new Timer();
         timer.scheduleAtFixedRate(new TimerTask() {
             @Override
@@ -31,6 +33,7 @@ public class Scheduler {
                 }
             }
         }, QUANTUM, QUANTUM);
+        this.ki = ki;
     }
 
     public int CreateProcess(UserlandProcess up, OS.PriorityType p) {
@@ -47,14 +50,13 @@ public class Scheduler {
 
     public void SwitchProcess() {
         Hardware.ClearTLB();
-
-        // check for any processes that should be woken up
-        wakeUpPCBs();
+        wakeUpPCBs(); // check for any processes that should be woken up
 
         // add currentlyRunning back to process queues
-        if (currentlyRunning != null && !currentlyRunning.isDone()) { // if nothing running, or done running, don't add back
+        if (currentlyRunning != null && !currentlyRunning.isDone()) {
+            ki.CloseAllOpenDevices(currentlyRunning);
             addToCorrectQueue(currentlyRunning);
-            handleDemotion(currentlyRunning); // `currentlyRunning` != null => it timed out
+            handleDemotion(currentlyRunning); // `currentlyRunning` != null => it cooperated
         }
 
         // select next currentlyRunning using probabilistic discipline
@@ -134,6 +136,7 @@ public class Scheduler {
 
     public void UnscheduleCurrentlyRunning() {
         allPCBs.remove(currentlyRunning.pid);
+        ki.CloseAllOpenDevices(currentlyRunning);
         currentlyRunning = null; // leave for garbage collection
         SwitchProcess(); // find something else to run
     }
@@ -177,7 +180,6 @@ public class Scheduler {
         waiting.put(currentlyRunning.pid, currentlyRunning);
         currentlyRunning.isWaitingForMessage = true;
         currentlyRunning = null; // don't add back
-        SwitchProcess(); // start next process
     }
 
     public void CheckMessagesOf(int pid) {

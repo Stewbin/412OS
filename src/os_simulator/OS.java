@@ -167,10 +167,18 @@ public class OS {
 
     /**
      * @param pointer Start virtual address of memory to free
-     * @param size Length of (contiguous) memory to free
+     * @param size    Length of (contiguous) memory to free
      * @return True on success
      */
     public static boolean FreeMemory(int pointer, int size) {
-        return false; // todo
+        if (size % 1024 != 0) {
+            throw new IllegalArgumentException("Size must be a multiple of 1024");
+        }
+        parameters.clear();
+        parameters.add(pointer);
+        parameters.add(size);
+        currentCall = CallType.FreeMemory;
+        startTheKernel();
+        return (boolean) retVal;
     }
 }

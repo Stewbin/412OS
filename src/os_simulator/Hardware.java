@@ -1,9 +1,9 @@
 package os_simulator;
 
 public class Hardware {
-    public static final int NUM_PAGES = 1024, PAGE_SIZE = 1024;
+    public static final int NUM_PAGES = 150, PAGE_SIZE = 1024; // todo: change NUM_PAGES back to 1024
     private final static byte[] PHYSICAL_MEMORY = new byte[NUM_PAGES * PAGE_SIZE]; // 1 MB
-    final static int[][] TLB = {{-1, -1}, {-1, -1}};
+    final static int[][] TLB = {{-1, 67}, {-1, -1}};
     static final int VIRTUAL_COL = 0, PHYSICAL_COL = 1;
 
     public static byte Read(int address) {
@@ -23,7 +23,6 @@ public class Hardware {
 
         if (physicalPage == -1) {
             // address not in TLB, look in page table
-            System.out.println("virtualAddress = " + virtualAddress);
             OS.GetMapping(virtualPage);
         }
 
@@ -33,24 +32,23 @@ public class Hardware {
     }
 
     private static int findInTLB(int virtualPage) {
-        if (virtualPage == TLB[VIRTUAL_COL][0]) {
-            return TLB[PHYSICAL_COL][0];
-        } else if (virtualPage == TLB[VIRTUAL_COL][1]) {
-            return TLB[PHYSICAL_COL][1];
+        if (virtualPage == TLB[0][VIRTUAL_COL]) {
+            return TLB[0][PHYSICAL_COL];
+        } else if (virtualPage == TLB[1][VIRTUAL_COL]) {
+            return TLB[1][PHYSICAL_COL];
         }
         return -1;
     }
 
     public static void PlaceInTLB(int virtualPage, int physicalPage, int row) {
-        System.out.println("[Hardware] New mapping added: virtual=" + virtualPage + ", physical=" + physicalPage + ", row=" + row);
-        TLB[VIRTUAL_COL][row] = virtualPage;
-        TLB[PHYSICAL_COL][row] = physicalPage;
+        TLB[row][VIRTUAL_COL] = virtualPage;
+        TLB[row][PHYSICAL_COL] = physicalPage;
     }
 
     public static void ClearTLB() {
-        TLB[VIRTUAL_COL][0] = -1;
-        TLB[PHYSICAL_COL][0] = -1;
-        TLB[VIRTUAL_COL][1] = -1;
-        TLB[PHYSICAL_COL][1] = -1;
+        TLB[0][VIRTUAL_COL] = -1;
+        TLB[0][PHYSICAL_COL] = -1;
+        TLB[1][VIRTUAL_COL] = -1;
+        TLB[1][PHYSICAL_COL] = -1;
     }
 }

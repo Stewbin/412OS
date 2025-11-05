@@ -8,10 +8,12 @@ public class SegFaulter extends UserlandProcess {
     @Override
     public void main() {
         setThreadName(this.getClass().getSimpleName());
-        if (Math.random() < 0.5) {
-            Hardware.Read(412);
-        } else {
-            Hardware.Write(412, (byte) 111);
+        while (true) {
+            if (Math.random() < 0.5) {
+                Hardware.Read(412);
+            } else {
+                Hardware.Write(412, (byte) 111);
+            }
         }
     }
 }

@@ -7,10 +7,10 @@ public class Init extends UserlandProcess {
     public void main() {
 //        testPriorityScheduler();
 //        testRandomDevice();
-//        testFileSystem();
+        testFileSystem();
 //        testNameToPID();
 //        testPingPong();
-        testMMU();
+//        testMMU();
         OS.Exit();
     }
 
@@ -30,9 +30,9 @@ public class Init extends UserlandProcess {
     }
 
     private void testFileSystem() {
-        OS.CreateProcess(new HelloWriter(), OS.PriorityType.realtime);
-        OS.CreateProcess(new HelloWriter(), OS.PriorityType.realtime);
-        OS.CreateProcess(new HelloWriter(), OS.PriorityType.realtime);
+//        OS.CreateProcess(new HelloWriter(), OS.PriorityType.realtime);
+//        OS.CreateProcess(new HelloWriter(), OS.PriorityType.realtime);
+//        OS.CreateProcess(new HelloWriter(), OS.PriorityType.realtime);
         OS.CreateProcess(new GoodbyeWriter(), OS.PriorityType.interactive);
     }
 
@@ -40,7 +40,7 @@ public class Init extends UserlandProcess {
         int currentPID = OS.GetPID();
         var thisName = this.getClass().getSimpleName();
         int thisPID = OS.GetPidByName(thisName);
-        System.out.println("[" + thisName +"] thisPID = " + thisPID + ", currentPID = " + currentPID);
+        System.out.println("[" + thisName + "] thisPID = " + thisPID + ", currentPID = " + currentPID);
         assert thisPID == currentPID;
 
         var up = new ImmobileProcess("test");
@@ -56,10 +56,20 @@ public class Init extends UserlandProcess {
     }
 
     private void testMMU() {
-//        OS.CreateProcess(new MemReadWriter(), OS.PriorityType.realtime);
-//        OS.CreateProcess(new MemReadWriter(), OS.PriorityType.realtime);
-//        OS.CreateProcess(new MemReadWriter(), OS.PriorityType.realtime);
-        OS.CreateProcess(new MemExtender(), OS.PriorityType.realtime);
-//        OS.CreateProcess(new SegFaulter(), OS.PriorityType.realtime);
+        OS.CreateProcess(new MemReadWriter(), OS.PriorityType.realtime);
+        OS.CreateProcess(new MemReadWriter(), OS.PriorityType.realtime);
+        OS.CreateProcess(new MemReadWriter(), OS.PriorityType.realtime);
+        OS.CreateProcess(new SegFaulter(), OS.PriorityType.realtime);
+        OS.CreateProcess(new SegFaulter(), OS.PriorityType.realtime);
+        OS.CreateProcess(new MemHoleMaker(), OS.PriorityType.realtime);
+        OS.CreateProcess(new MemHoleMaker(), OS.PriorityType.realtime);
+        OS.CreateProcess(new MemHoleMaker(), OS.PriorityType.realtime);
+        testDoubleFreeing();
+    }
+
+    private void testDoubleFreeing() {
+        int p = OS.AllocateMemory(Hardware.PAGE_SIZE);
+        assert OS.FreeMemory(p, Hardware.PAGE_SIZE);
+        assert !OS.FreeMemory(p, Hardware.PAGE_SIZE);
     }
 }
