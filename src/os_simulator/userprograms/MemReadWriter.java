@@ -29,11 +29,11 @@ public class MemReadWriter extends UserlandProcess {
 
         for (int i = 0; i < bytes.length; i++) {
             // write the random to memory
-            Hardware.Write(a + i, bytes[i]);
+            Hardware.WriteMemory(a + i, bytes[i]);
             // read back and check
-            if (bytes[i] != Hardware.Read(a + i)) {
+            if (bytes[i] != Hardware.ReadMemory(a + i)) {
                 throw new RuntimeException("Memory written incorrectly (actual: " + bytes[i]
-                        + ", expected: " + Hardware.Read(a + i));
+                        + ", expected: " + Hardware.ReadMemory(a + i));
             }
             cooperate();
         }

@@ -6,12 +6,12 @@ public class Hardware {
     final static int[][] TLB = {{-1, 67}, {-1, -1}};
     static final int VIRTUAL_COL = 0, PHYSICAL_COL = 1;
 
-    public static byte Read(int address) {
-        return PHYSICAL_MEMORY[getPhysicalAddress(address)];
+    public static byte ReadMemory(int virtualAddress) {
+        return PHYSICAL_MEMORY[getPhysicalAddress(virtualAddress)];
     }
 
-    public static void Write(int address, byte value) {
-        PHYSICAL_MEMORY[getPhysicalAddress(address)] = value;
+    public static void WriteMemory(int virtualAddress, byte value) {
+        PHYSICAL_MEMORY[getPhysicalAddress(virtualAddress)] = value;
     }
 
     private static int getPhysicalAddress(int virtualAddress) {
@@ -50,5 +50,9 @@ public class Hardware {
         TLB[0][PHYSICAL_COL] = -1;
         TLB[1][VIRTUAL_COL] = -1;
         TLB[1][PHYSICAL_COL] = -1;
+    }
+
+    public static byte[] GetPhysicalMemory() {
+        return PHYSICAL_MEMORY;
     }
 }

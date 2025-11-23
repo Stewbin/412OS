@@ -189,4 +189,8 @@ public class Scheduler {
             waiting.remove(pid);
         }
     }
+
+    public PCB getRandomProcess() {
+        return allPCBs.values().iterator().next(); // HashMap iteration is random
+    }
 }

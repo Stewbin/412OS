@@ -37,6 +37,8 @@ public class OS {
         } catch (InterruptedException e) {
             throw new RuntimeException(e);
         }
+
+        // essential processes
         CreateProcess(new IdleProcess(), PriorityType.background);
         CreateProcess(init, PriorityType.interactive);
     }

@@ -7,15 +7,22 @@ import java.util.Arrays;
 public class Kernel extends Process implements Device {
     private final Scheduler scheduler;
     private static final VirtualFileSystem vfs = new VirtualFileSystem();
-    private final boolean[] pageInUse = new boolean[Hardware.NUM_PAGES]; // free list
+    private final boolean[] physicalPageInUse = new boolean[Hardware.NUM_PAGES]; // free list
 
     public PCB getCurrentlyRunning() {
         return scheduler.currentlyRunning;
     }
 
+    private final int swapFile;
+    private int nextPageToWriteOut;
+
     public Kernel() {
         super();
         scheduler = new Scheduler(this);
+
+        // create swap file
+        swapFile = vfs.Open("file swapFile");
+        nextPageToWriteOut = 0;
     }
 
     @Override
@@ -44,9 +51,9 @@ public class Kernel extends Process implements Device {
                 case GetPIDByName -> OS.retVal = GetPidByName((String) OS.parameters.getFirst());
                 case SendMessage -> SendMessage((KernelMessage) OS.parameters.getFirst());
                 case WaitForMessage -> OS.retVal = WaitForMessage();
+                // Memory
                 case AllocateMemory -> OS.retVal = AllocateMemory((int) OS.parameters.getFirst());
                 case GetMapping -> GetMapping((int) OS.parameters.getFirst());
-                // Memory
                 case FreeMemory -> OS.retVal = FreeMemory((int) OS.parameters.get(0), (int) OS.parameters.get(1));
             }
 
@@ -144,18 +151,67 @@ public class Kernel extends Process implements Device {
 
     private void GetMapping(int virtualPage) {
         PCB pcb = getCurrentlyRunning();
-
-        // look up virtualPage in pcb's page table
-        var physicalPage = pcb.PageTable[virtualPage];
-        if (physicalPage == -1) {
+        // look up virtualPage in {pcb}'s page table
+        var mapping = pcb.PageTable[virtualPage];
+        if (mapping == null) {
             System.out.println("<<< SEGMENTATION FAULT (Killed: " + pcb.getName() + ") >>>");
-            FreeAllMemory(getCurrentlyRunning());
-            scheduler.UnscheduleCurrentlyRunning();
+            Exit();
             return;
         }
-        // randomly place mapping in pcb's TLB
+        // find physical page to give
+        var physicalPage = mapping.physicalPage;
+        if (physicalPage == -1) physicalPage = nextFreePage();
+        if (physicalPage == -1) physicalPage = HandlePageSwap();
+        if (physicalPage == -1) throw new RuntimeException("WE'RE OUT OF RAM!!");
+
+        // clean up page before giving
+        final var PHYSICAL_MEMORY = Hardware.GetPhysicalMemory();
+        int physicalAddress = physicalPage * Hardware.PAGE_SIZE;
+        if (mapping.diskPage != -1) {
+            // copy back page data from disk
+            vfs.Seek(swapFile, mapping.diskPage);
+            var diskData = vfs.Read(swapFile, Hardware.PAGE_SIZE);
+            System.arraycopy(diskData, 0, PHYSICAL_MEMORY, physicalAddress, Hardware.PAGE_SIZE);
+        } else {
+            // zero out page
+            Arrays.fill(PHYSICAL_MEMORY, physicalAddress, physicalAddress + Hardware.PAGE_SIZE, (byte) 0);
+        }
+
+        // randomly place mapping in TLB
         int row = (int) (Math.random() * 2);
         Hardware.PlaceInTLB(virtualPage, physicalPage, row);
+    }
+
+    private int HandlePageSwap() {
+        int victimPage;
+        do {
+            victimPage = StealFrom(scheduler.getRandomProcess());
+        } while (victimPage == -1);
+        return victimPage;
+    }
+
+    private int StealFrom(PCB victim) {
+        for (var victimMapping : victim.PageTable) {
+            if (victimMapping == null) continue;
+            var physicalPage = victimMapping.physicalPage;
+            if (physicalPage == -1) continue;
+
+            // copy victim page to buffer
+            int physicalStartIndex = physicalPage * Hardware.PAGE_SIZE;
+            byte[] pageBuffer = new byte[Hardware.PAGE_SIZE];
+            final var PHYSICAL_MEMORY = Hardware.GetPhysicalMemory();
+            System.arraycopy(PHYSICAL_MEMORY, physicalStartIndex, pageBuffer, 0, Hardware.PAGE_SIZE);
+
+            // write the buffer to out to disk
+            vfs.Seek(swapFile, nextPageToWriteOut * Hardware.PAGE_SIZE); // seek to the write location
+            vfs.Write(swapFile, pageBuffer);
+
+            // update victim mapping
+            victimMapping.physicalPage = -1; // mark page as no longer in RAM to victim
+            victimMapping.diskPage = nextPageToWriteOut++;
+            return physicalPage;
+        }
+        return -1;
     }
 
     private int AllocateMemory(int size) {
@@ -164,13 +220,9 @@ public class Kernel extends Process implements Device {
         if (startPage == -1) {
             return -1;
         }
+        PCB pcb = getCurrentlyRunning();
         for (int i = startPage; i < startPage + numPages; i++) {
-            int physicalPage = nextFreePage();
-            if (physicalPage == -1)
-                throw new RuntimeException("Out of physical pages");
-
-            getCurrentlyRunning().PageTable[i] = physicalPage;
-            pageInUse[physicalPage] = true;
+            pcb.PageTable[i] = new VirtualToPhysicalMapping();
         }
         return startPage * Hardware.PAGE_SIZE;
     }
@@ -179,21 +231,24 @@ public class Kernel extends Process implements Device {
         int virtualPage = pointer / Hardware.PAGE_SIZE;
         int numPages = size / Hardware.PAGE_SIZE;
         PCB pcb = getCurrentlyRunning();
-        if (pcb.PageTable[virtualPage] == -1) // pointer already freed
+        if (pcb.PageTable[virtualPage] == null) // pointer already freed
             return false;
         for (int i = virtualPage; i < virtualPage + numPages; i++) {
-            pcb.PageTable[i] = -1;
-            pageInUse[i] = false;
+            pcb.PageTable[i] = null;
+            physicalPageInUse[i] = false;
         }
         return true;
     }
 
     private void FreeAllMemory(PCB currentlyRunning) {
-        // mark CR's pages as free
+        // mark {currentlyRunning}'s pages as free
         var pcb = getCurrentlyRunning();
         for (int i = 0; i < pcb.PageTable.length; i++) {
-            if (pcb.PageTable[i] == -1) continue;
-            pageInUse[i] = false;
+            var entry = pcb.PageTable[i];
+            if (entry != null && entry.physicalPage != -1) {
+                physicalPageInUse[i] = false;
+                entry = null;
+            }
         }
     }
 
@@ -238,7 +293,7 @@ public class Kernel extends Process implements Device {
         int start = 0;
         PCB pcb = getCurrentlyRunning();
         for (int i = 0; i < pcb.PageTable.length; i++) {
-            if (pcb.PageTable[i] != -1) start = i + 1;
+            if (pcb.PageTable[i] != null) start = i + 1;
             if (i + 1 - start == size) return start;
         }
         return -1;
@@ -252,7 +307,7 @@ public class Kernel extends Process implements Device {
     private int nextFreePage() {
         for (int i = 0; i < Hardware.NUM_PAGES; i++) {
             int j = (lastReturnedPage + i) % Hardware.PAGE_SIZE;
-            if (!pageInUse[j]) {
+            if (!physicalPageInUse[j]) {
                 return lastReturnedPage = j;
             }
         }

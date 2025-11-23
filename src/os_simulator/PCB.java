@@ -20,7 +20,7 @@ public class PCB { // Process Control Block
     public LinkedList<KernelMessage> messageQueue = new LinkedList<>();
     public boolean isWaitingForMessage;
 
-    public int[] PageTable = new int[100]; // virtual pages -> physical pages
+    public VirtualToPhysicalMapping[] PageTable = new VirtualToPhysicalMapping[100]; // virtual pages -> physical pages
 
     public PCB(UserlandProcess up, OS.PriorityType priority) {
         pid = nextPid++;
@@ -29,7 +29,6 @@ public class PCB { // Process Control Block
         ulp.setThreadName(name);
         this.priority = priority;
         Arrays.fill(deviceIds, -1);
-        Arrays.fill(PageTable, -1);
     }
 
     public boolean incrementTimeouts() {

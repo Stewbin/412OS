@@ -7,10 +7,11 @@ public class Init extends UserlandProcess {
     public void main() {
 //        testPriorityScheduler();
 //        testRandomDevice();
-        testFileSystem();
+//        testFileSystem();
 //        testNameToPID();
 //        testPingPong();
 //        testMMU();
+        testDemandPaging();
         OS.Exit();
     }
 
@@ -30,9 +31,9 @@ public class Init extends UserlandProcess {
     }
 
     private void testFileSystem() {
-//        OS.CreateProcess(new HelloWriter(), OS.PriorityType.realtime);
-//        OS.CreateProcess(new HelloWriter(), OS.PriorityType.realtime);
-//        OS.CreateProcess(new HelloWriter(), OS.PriorityType.realtime);
+        OS.CreateProcess(new HelloWriter(), OS.PriorityType.realtime);
+        OS.CreateProcess(new HelloWriter(), OS.PriorityType.realtime);
+        OS.CreateProcess(new HelloWriter(), OS.PriorityType.realtime);
         OS.CreateProcess(new GoodbyeWriter(), OS.PriorityType.interactive);
     }
 
@@ -71,5 +72,11 @@ public class Init extends UserlandProcess {
         int p = OS.AllocateMemory(Hardware.PAGE_SIZE);
         assert OS.FreeMemory(p, Hardware.PAGE_SIZE);
         assert !OS.FreeMemory(p, Hardware.PAGE_SIZE);
+    }
+
+    private void testDemandPaging() {
+        for (int i = 0; i < 20; i++) {
+            OS.CreateProcess(new Piggy(100 * Hardware.PAGE_SIZE), OS.PriorityType.realtime);
+        }
     }
 }
